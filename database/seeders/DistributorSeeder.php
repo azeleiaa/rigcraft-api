@@ -231,11 +231,41 @@ class DistributorSeeder extends Seeder
     private function guessBrand(string $name, ?string $vendor): string
     {
         $up = strtoupper($name);
-        // Daftar brand asli (urutan: yang spesifik dulu). Kata generik seperti
-        // PROCESSOR/MOTHERBOARD/CPU/VGA/RAM/SSD/CASING/FAN SENGAJA tidak ada.
-        foreach (['DIGITAL ALLIANCE', 'COOLER MASTER', 'ID-COOLING', 'LIAN LI', 'BE QUIET', 'SUPER FLOWER', 'DARKFLASH', 'COLORFUL', 'GIGABYTE', 'THERMALTAKE', 'ARMAGGEDDON', 'PHANTEKS', 'CORSAIR', 'SAMSUNG', 'SANDISK', 'LEXAR', 'KINGSTON', 'ADATA', 'NOCTUA', 'SEASONIC', 'ANTEC', 'DEEPCOOL', 'GAMDIAS', 'ALCATROZ', 'LEADTEK', 'VISIPRO', 'ZOTAC', 'FSP', 'AEROCOOL', 'NZXT', 'HYTE', 'ASROCK', 'ASUS', 'MSI', 'INTEL', 'AMD', 'RYZEN', 'OCYPUS', 'TRYX', 'PLEXTOR', 'TRANSCEND', 'PATRIOT', 'PNY', 'ASGARD', 'KAIZEN', 'MCQUEST', 'KAISA', 'V-GEN', 'EYOTA', 'NYK', 'ROBOT', 'LOGITECH', 'REXUS', 'FANTECH', 'AJAZZ', 'GDA', 'XIGMATEK', 'AIGO', 'PCCOOLER', 'JUNGLE LEOPARD', 'HAVN', 'INFINITY', 'PARADOX', 'GAMEMAX', 'SIMBADDA', 'BULDOZER', 'DAVEN', 'CUBE GAMING', 'ABKONCORE', 'AORUS', 'PRIME', 'TUF', 'ROG', 'PROART'] as $brand) {
-            if (str_contains($up, $brand)) {
-                return ucwords(strtolower($brand));
+        // Brand resmi -> caps resmi (bukan Title Case). Urutan: spesifik dulu.
+        // Kata generik (PROCESSOR/MOTHERBOARD/CPU/...) SENGAJA tidak ada.
+        $brands = [
+            'DIGITAL ALLIANCE' => 'Digital Alliance', 'COOLER MASTER' => 'Cooler Master',
+            'ID-COOLING' => 'ID-Cooling', 'LIAN LI' => 'Lian Li', 'BE QUIET' => 'be quiet!',
+            'SUPER FLOWER' => 'Super Flower', 'DARKFLASH' => 'DarkFlash', 'COLORFUL' => 'Colorful',
+            'GIGABYTE' => 'Gigabyte', 'THERMALTAKE' => 'Thermaltake', 'ARMAGGEDDON' => 'Armaggeddon',
+            'PHANTEKS' => 'Phanteks', 'CORSAIR' => 'Corsair', 'SAMSUNG' => 'Samsung',
+            'SANDISK' => 'SanDisk', 'LEXAR' => 'Lexar', 'KINGSTON' => 'Kingston',
+            'ADATA' => 'ADATA', 'NOCTUA' => 'Noctua', 'SEASONIC' => 'Seasonic',
+            'ANTEC' => 'Antec', 'DEEPCOOL' => 'DeepCool', 'GAMDIAS' => 'Gamdias',
+            'ALCATROZ' => 'Alcatroz', 'LEADTEK' => 'Leadtek', 'VISIPRO' => 'Visipro',
+            'ZOTAC' => 'ZOTAC', 'FSP' => 'FSP', 'AEROCOOL' => 'Aerocool',
+            'NZXT' => 'NZXT', 'HYTE' => 'HYTE', 'ASROCK' => 'ASRock',
+            'ASUS' => 'ASUS', 'MSI' => 'MSI', 'INTEL' => 'Intel',
+            'RYZEN' => 'AMD Ryzen', 'AMD' => 'AMD', 'OCYPUS' => 'Ocypus',
+            'TRYX' => 'TRYX', 'PLEXTOR' => 'Plextor', 'TRANSCEND' => 'Transcend',
+            'PATRIOT' => 'Patriot', 'PNY' => 'PNY', 'ASGARD' => 'Asgard',
+            'KAIZEN' => 'Kaizen', 'MCQUEST' => 'MCQuest', 'KAISA' => 'Kaisa',
+            'V-GEN' => 'V-Gen', 'EYOTA' => 'Eyota', 'NYK' => 'NYK',
+            'ROBOT' => 'Robot', 'LOGITECH' => 'Logitech', 'REXUS' => 'Rexus',
+            'FANTECH' => 'Fantech', 'AJAZZ' => 'Ajazz', 'XIGMATEK' => 'Xigmatek',
+            'AIGO' => 'Aigo', 'PCCOOLER' => 'PCCooler', 'JUNGLE LEOPARD' => 'Jungle Leopard',
+            'HAVN' => 'HAVN', 'INFINITY' => 'Infinity', 'PARADOX' => 'Paradox',
+            'GAMEMAX' => 'Gamemax', 'SIMBADDA' => 'Simbadda', 'BULDOZER' => 'Buldozer',
+            'DAVEN' => 'Daven', 'CUBE GAMING' => 'Cube Gaming', 'ABKONCORE' => 'Abkoncore',
+            'AORUS' => 'Aorus', 'MONTECH' => 'Montech', 'ENLIGHT' => 'Enlight',
+            'FIRSTPLAYER' => 'FirstPlayer', 'OCPC' => 'OCPC', 'KLEVV' => 'KLEVV',
+            'GALAX' => 'GALAX', 'PALIT' => 'Palit', 'INNO3D' => 'Inno3D',
+            'MAXSUN' => 'Maxsun', 'YESTON' => 'Yeston', 'POWERCOLOR' => 'PowerColor',
+            'SAPPHIRE' => 'Sapphire', 'XFX' => 'XFX', 'EVGA' => 'EVGA', 'GDA' => 'GDA',
+        ];
+        foreach ($brands as $key => $official) {
+            if (str_contains($up, $key)) {
+                return $official;
             }
         }
         // Fallback: token kapital pertama yang bukan kata generik / kode
