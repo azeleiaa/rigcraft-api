@@ -231,17 +231,29 @@ class DistributorSeeder extends Seeder
     private function guessBrand(string $name, ?string $vendor): string
     {
         $up = strtoupper($name);
-        foreach (['ASUS', 'MSI', 'GIGABYTE', 'ASROCK', 'COLORFUL', 'ZOTAC', 'CORSAIR', 'INTEL', 'AMD', 'RYZEN', 'SAMSUNG', 'SANDISK', 'LEXAR', 'KINGSTON', 'ADATA', 'TEAM', 'APACER', 'COOLER MASTER', 'DEEPCOOL', 'THERMALTAKE', 'LIAN LI', 'NZXT', 'HYTE', 'PHANTEKS', 'ARMAGGEDDON', 'FSP', 'AEROCOOL', 'VISIPRO', 'ID-COOLING', 'NOCTUA', 'BE QUIET', 'SUPER FLOWER', 'SEASONIC', 'ANTEC', 'NZXT', 'GAMDIAS', 'ALCATROZ', 'DIGITAL ALLIANCE', 'LEADTEK'] as $brand) {
+        // Daftar brand asli (urutan: yang spesifik dulu). Kata generik seperti
+        // PROCESSOR/MOTHERBOARD/CPU/VGA/RAM/SSD/CASING/FAN SENGAJA tidak ada.
+        foreach (['DIGITAL ALLIANCE', 'COOLER MASTER', 'ID-COOLING', 'LIAN LI', 'BE QUIET', 'SUPER FLOWER', 'DARKFLASH', 'COLORFUL', 'GIGABYTE', 'THERMALTAKE', 'ARMAGGEDDON', 'PHANTEKS', 'CORSAIR', 'SAMSUNG', 'SANDISK', 'LEXAR', 'KINGSTON', 'ADATA', 'NOCTUA', 'SEASONIC', 'ANTEC', 'DEEPCOOL', 'GAMDIAS', 'ALCATROZ', 'LEADTEK', 'VISIPRO', 'ZOTAC', 'FSP', 'AEROCOOL', 'NZXT', 'HYTE', 'ASROCK', 'ASUS', 'MSI', 'INTEL', 'AMD', 'RYZEN', 'OCYPUS', 'TRYX', 'PLEXTOR', 'TRANSCEND', 'PATRIOT', 'PNY', 'ASGARD', 'KAIZEN', 'MCQUEST', 'KAISA', 'V-GEN', 'EYOTA', 'NYK', 'ROBOT', 'LOGITECH', 'REXUS', 'FANTECH', 'AJAZZ', 'GDA', 'XIGMATEK', 'AIGO', 'PCCOOLER', 'JUNGLE LEOPARD', 'HAVN', 'INFINITY', 'PARADOX', 'GAMEMAX', 'SIMBADDA', 'BULDOZER', 'DAVEN', 'CUBE GAMING', 'ABKONCORE', 'AORUS', 'PRIME', 'TUF', 'ROG', 'PROART'] as $brand) {
             if (str_contains($up, $brand)) {
                 return ucwords(strtolower($brand));
+            }
+        }
+        // Fallback: token kapital pertama yang bukan kata generik / kode
+        $stop = ['PROCESSOR', 'PROC', 'MOTHERBOARD', 'MOBO', 'CPU', 'COOLER', 'VGA', 'RAM', 'SSD', 'CASING', 'CASE', 'FAN', 'POWER', 'SUPPLY', 'SUPLY', 'MEMORY'];
+        foreach (preg_split('/\s+/', trim($name)) as $token) {
+            $t = strtoupper(trim($token, " \t\n\r\0\x0B.,-_/()"));
+            if ($t === '' || is_numeric($t) || strlen($t) < 3) {
+                continue;
+            }
+            if (!in_array($t, $stop, true)) {
+                return ucwords(strtolower($t));
             }
         }
         if ($vendor) {
             return $vendor;
         }
-        $first = preg_split('/\s+/', trim($name), 2)[0] ?? 'Generic';
 
-        return ucwords(strtolower($first));
+        return 'Generic';
     }
 
     private function parseCpuSocket(string $name, ?string $vendor): ?string
