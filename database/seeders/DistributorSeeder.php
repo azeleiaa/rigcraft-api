@@ -27,7 +27,7 @@ use Illuminate\Database\Seeder;
  */
 class DistributorSeeder extends Seeder
 {
-    private const DATA_DIR = __DIR__.'/data';
+    public const DATA_DIR = __DIR__.'/data';
 
     public function run(): void
     {
@@ -48,6 +48,16 @@ class DistributorSeeder extends Seeder
 
         $added = 0;
         $skipped = [];
+        // Batch 100: 1 query per 100 produk (bukan 980 query satu-satu)
+        $batch = [];
+        $flush = function () use (&$batch, &$added) {
+            if (empty($batch)) {
+                return;
+            }
+            Product::insert($batch);
+            $added += count($batch);
+            $batch = [];
+        };
         foreach ($files as $file => $meta) {
             $path = self::DATA_DIR.'/'.$file;
             if (!file_exists($path)) {
@@ -61,10 +71,14 @@ class DistributorSeeder extends Seeder
                     $skipped[] = "[{$file}] {$row['name']}";
                     continue;
                 }
-                Product::create($product);
-                $added++;
+                $now = now();
+                $batch[] = array_merge($product, ['created_at' => $now, 'updated_at' => $now]);
+                if (count($batch) >= 100) {
+                    $flush();
+                }
             }
         }
+        $flush();
 
         $this->command?->info("DistributorSeeder: {$added} produk dimasukkan (truncate dulu).");
         if (!empty($skipped)) {
@@ -97,7 +111,8 @@ class DistributorSeeder extends Seeder
     {
         $name = $this->cleanName(trim($row['name'] ?? ''));
         $price = (int) ($row['price'] ?? 0);
-        if ($name === '' || $price <= 0) {
+        $code = trim($row['code'] ?? '');
+        if ($name === '' || $price <= 0 || $code === '') {
             return null;
         }
 
