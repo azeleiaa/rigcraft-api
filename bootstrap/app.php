@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // API harus selalu balas JSON, bukan redirect/HTML,
+        // meski klien lupa kirim header Accept: application/json.
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

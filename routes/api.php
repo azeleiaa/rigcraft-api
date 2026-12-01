@@ -79,6 +79,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('products/{id}', [AdminController::class, 'deleteProduct']);
         Route::get('orders', [AdminController::class, 'orders']);
         Route::put('orders/{id}', [AdminController::class, 'updateOrderStatus']);
+        Route::get('users', [AdminController::class, 'users']);
         Route::get('reviews', [AdminController::class, 'reviews']);
         Route::get('vouchers', [AdminController::class, 'vouchers']);
         Route::post('vouchers', [AdminController::class, 'storeVoucher']);

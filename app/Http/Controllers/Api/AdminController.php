@@ -289,6 +289,65 @@ class AdminController extends Controller
     }
 
     /**
+     * Admin: List users with order aggregates (FR-007).
+     * Supports ?role=customer|admin and ?q= search by name/email.
+     * Password hashes are never exposed (User::$hidden).
+     */
+    public function users(Request $request)
+    {
+        $query = User::query();
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+        if ($request->filled('q')) {
+            $keyword = preg_quote($request->q, '/');
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'regex', "/{$keyword}/i")
+                    ->orWhere('email', 'regex', "/{$keyword}/i");
+            });
+        }
+
+        $users = $query->orderBy('created_at', 'desc')->limit(200)->get();
+
+        // Agregasi pesanan per userId (satu query untuk semua user)
+        $ordersByUser = Order::where('status', '!=', 'Dibatalkan')
+            ->get(['userId', 'totalAmount', 'created_at'])
+            ->groupBy('userId');
+
+        $data = $users->map(function ($user) use ($ordersByUser) {
+            $userId = (string) $user->_id;
+            $userOrders = $ordersByUser->get($userId, collect());
+            // Fallback: cocokkan via customerEmail untuk order tamu / lama
+            if ($userOrders->isEmpty() && !empty($user->email)) {
+                $userOrders = Order::where('status', '!=', 'Dibatalkan')
+                    ->where('customerEmail', strtolower(trim($user->email)))
+                    ->get(['userId', 'totalAmount', 'created_at']);
+            }
+            $orderCount = $userOrders->count();
+            $totalSpent = (int) $userOrders->sum('totalAmount');
+            $firstOrder = $userOrders->sortBy('created_at')->first();
+
+            return [
+                'id' => $userId,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role ?? 'customer',
+                'created_at' => $user->created_at,
+                'orderCount' => $orderCount,
+                'totalSpent' => $totalSpent,
+                'firstOrderAt' => $firstOrder->created_at ?? null,
+                'segment' => ($totalSpent >= 50000000 || $orderCount >= 7) ? 'VIP' : 'Reguler',
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'count' => $data->count(),
+            'data' => $data,
+        ]);
+    }
+
+    /**
      * Admin: List all orders (supports ?status= filter).
      */
     public function orders(Request $request)

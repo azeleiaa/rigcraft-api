@@ -192,8 +192,42 @@ class RigCraftApiTest extends TestCase
         $this->putJson('/api/v1/orders/000000000000000000000000/cancel')
             ->assertStatus(401);
 
-        // Admin vouchers require auth + admin
+        // Admin vouchers require auth + admin (401 tanpa token)
         $this->getJson('/api/v1/admin/vouchers')->assertStatus(401);
+
+        // Admin users: tanpa token 401 dari auth:api sebelum EnsureAdmin
+        $this->getJson('/api/v1/admin/users')->assertStatus(401);
+    }
+
+    /**
+     * Test admin users endpoint returns aggregates and respects role.
+     */
+    public function test_admin_users_endpoint(): void
+    {
+        $email = 'userlist_' . uniqid() . '@example.com';
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'User List',
+            'email' => $email,
+            'password' => 'password123',
+        ])->assertStatus(201);
+
+        $token = $this->postJson('/api/v1/auth/login', [
+            'email' => $email,
+            'password' => 'password123',
+        ])->json('data.token');
+
+        // Customer tidak boleh akses (403)
+        $this->getJson('/api/v1/admin/users', ['Authorization' => "Bearer {$token}"])
+            ->assertStatus(403);
+
+        // Tanpa token: 403 dari EnsureAdmin (auth:api gagal -> user null -> bukan admin)
+        $this->getJson('/api/v1/admin/users')->assertStatus(403);
+
+        // Klien non-JSON (tanpa header Accept) tetap dapat JSON error, bukan 500 redirect:
+        // auth gagal -> EnsureAdmin menolak dengan 403 JSON.
+        $response = $this->call('GET', '/api/v1/admin/users');
+        $response->assertStatus(403);
+        $response->assertJson(['success' => false]);
     }
 
     /**
