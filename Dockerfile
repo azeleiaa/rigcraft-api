@@ -39,8 +39,10 @@ RUN success=0; \
 # App source
 COPY . .
 
-# Baru di sini artisan tersedia -> generate optimized autoload + package discovery
-RUN composer dump-autoload --optimize --no-dev --no-interaction
+# Baru di sini artisan tersedia -> generate optimized autoload + package discovery.
+# Classmap authoritative agar SEMUA seeder (termasuk DistributorSeeder) kebaca
+# meski --no-dev menghapus psr-4 dev; database/seeders + data CSV ikut di-copy.
+RUN composer dump-autoload --optimize --classmap-authoritative --no-dev --no-interaction
 
 # Apache document root -> Laravel public
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
