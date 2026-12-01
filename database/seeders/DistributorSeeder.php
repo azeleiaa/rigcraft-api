@@ -181,6 +181,10 @@ class DistributorSeeder extends Seeder
 
             case 'Cooling':
                 $up = strtoupper($name);
+                // Aksesori pasta/thermal BUKAN cooler (fan) — kecualikan dari katalog
+                if (preg_match('/^\s*PASTA\b/', $up)) {
+                    return null;
+                }
                 $specs['coolerType'] = (str_contains($up, 'AIO') || str_contains($up, 'LIQUID')) ? 'AIO Liquid' : 'Air Cooler';
                 $specs['socketSupport'] = 'AM5, AM4, LGA1700, LGA1200';
                 $specs['powerWattage'] = 10;
