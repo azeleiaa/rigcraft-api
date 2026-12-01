@@ -21,6 +21,9 @@ class Order extends Model
         'voucherId',
         'voucherDiscount',
         'paymentMethod',
+        'snapToken', // Midtrans Snap token (dibuat per order)
+        'midtransOrderId', // order_id unik untuk Midtrans (boleh beda dgn orderNumber)
+        'paymentStatus', // 'pending' | 'paid' | 'expired' | 'failed'
     ];
 
     protected $casts = [

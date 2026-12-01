@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BuilderController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Middleware\EnsureAdmin;
@@ -42,6 +43,9 @@ Route::prefix('v1')->group(function () {
     // Voucher validation
     Route::post('vouchers/validate', [OrderController::class, 'validateVoucher']);
 
+    // Midtrans webhook (tanpa auth; verifikasi signature_key)
+    Route::post('midtrans/notification', [PaymentController::class, 'notification']);
+
     // Public reviews (FR-007)
     Route::get('reviews', [ReviewController::class, 'index']);
 
@@ -63,6 +67,9 @@ Route::prefix('v1')->group(function () {
         Route::post('orders', [OrderController::class, 'checkout']);
         Route::get('orders', [OrderController::class, 'userOrders']);
         Route::put('orders/{id}/cancel', [OrderController::class, 'cancelOrder']);
+
+        // Midtrans Snap token untuk order milik sendiri
+        Route::post('orders/{id}/snap-token', [PaymentController::class, 'snapToken']);
 
         // Reviews (submit as logged-in user)
         Route::post('reviews', [ReviewController::class, 'store']);

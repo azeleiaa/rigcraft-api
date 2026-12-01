@@ -122,6 +122,33 @@ class RigCraftApiTest extends TestCase
     {
         $this->getJson('/api/v1/cart')->assertStatus(401);
         $this->postJson('/api/v1/orders', [])->assertStatus(401);
+        // Snap token juga butuh auth
+        $this->postJson('/api/v1/orders/000000000000000000000000/snap-token')->assertStatus(401);
+    }
+
+    /**
+     * Test Midtrans webhook: tolak signature palsu, tolak payload kosong.
+     * (Tidak hit API Midtrans asli.)
+     */
+    public function test_midtrans_notification_guards(): void
+    {
+        // Tanpa server key -> 500 konfigurasi (aman: tidak bocor apa pun)
+        $this->postJson('/api/v1/midtrans/notification', [])
+            ->assertStatus(500);
+
+        // Dengan server key dummy: payload kosong -> 400
+        config(['services.midtrans.server_key' => 'dummy-test-key']);
+        $this->postJson('/api/v1/midtrans/notification', [])
+            ->assertStatus(400);
+
+        // Signature salah -> 403
+        $this->postJson('/api/v1/midtrans/notification', [
+            'order_id' => 'TEST-' . uniqid(),
+            'status_code' => '200',
+            'gross_amount' => '100000',
+            'signature_key' => 'palsu',
+            'transaction_status' => 'settlement',
+        ])->assertStatus(403);
     }
 
     /**
