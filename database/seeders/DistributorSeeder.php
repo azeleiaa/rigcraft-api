@@ -95,7 +95,7 @@ class DistributorSeeder extends Seeder
 
     private function buildProduct(array $row, string $category, ?string $vendor): ?array
     {
-        $name = trim($row['name'] ?? '');
+        $name = $this->cleanName(trim($row['name'] ?? ''));
         $price = (int) ($row['price'] ?? 0);
         if ($name === '' || $price <= 0) {
             return null;
@@ -202,6 +202,30 @@ class DistributorSeeder extends Seeder
             'image_url' => $this->placeholderImage($category),
             'specs' => $specs,
         ];
+    }
+
+    /**
+     * Rapikan nama produk distributor agar layak tampil:
+     * huruf depan kapital, spasi ganda, typo umum, kurung tak seimbang.
+     */
+    private function cleanName(string $name): string
+    {
+        $name = preg_replace('/\s+/', ' ', trim($name));
+        // Typo yang terbukti ada di price list
+        $name = str_ireplace('POWER SUPLY', 'POWER SUPPLY', $name);
+        $name = str_ireplace('CREEN', 'SCREEN', $name);
+        // Kurung buka ganda di awal kode dalam kurung: "DDR4 ((" -> "DDR4 ("
+        $name = str_replace('((', '(', $name);
+        // Tutup kurung yatim di akhir: "...ARGB)" tanpa "(..." -> buang ")"
+        if (substr_count($name, '(') < substr_count($name, ')') && str_ends_with($name, ')')) {
+            $name = rtrim(substr($name, 0, -1));
+        }
+        // Huruf pertama kapital (kasus "fan casing lampu ...")
+        if ($name !== '') {
+            $name = mb_strtoupper(mb_substr($name, 0, 1)).mb_substr($name, 1);
+        }
+
+        return trim($name);
     }
 
     private function guessBrand(string $name, ?string $vendor): string
