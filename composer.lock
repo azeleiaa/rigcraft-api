@@ -2117,16 +2117,16 @@
         },
         {
             "name": "mongodb/laravel-mongodb",
-            "version": "5.12.1",
+            "version": "5.12.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mongodb/laravel-mongodb.git",
-                "reference": "ca5821140df1ac6f10028ea4393f6dd86a879de0"
+                "reference": "9432381d3ec181ecbcc034a6f845a257071d38a5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mongodb/laravel-mongodb/zipball/ca5821140df1ac6f10028ea4393f6dd86a879de0",
-                "reference": "ca5821140df1ac6f10028ea4393f6dd86a879de0",
+                "url": "https://api.github.com/repos/mongodb/laravel-mongodb/zipball/9432381d3ec181ecbcc034a6f845a257071d38a5",
+                "reference": "9432381d3ec181ecbcc034a6f845a257071d38a5",
                 "shasum": ""
             },
             "require": {
@@ -2221,29 +2221,31 @@
             "support": {
                 "issues": "https://www.mongodb.com/support",
                 "security": "https://www.mongodb.com/security",
-                "source": "https://github.com/mongodb/laravel-mongodb/tree/5.12.1"
+                "source": "https://github.com/mongodb/laravel-mongodb/tree/5.12.2"
             },
-            "time": "2026-11-13T16:42:24+00:00"
+            "time": "2026-11-25T14:15:41+00:00"
         },
         {
             "name": "mongodb/mongodb",
-            "version": "1.21.6",
+            "version": "2.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mongodb/mongo-php-library.git",
-                "reference": "f069d2cb1c97ca69efd3f9325c81d29b00290112"
+                "reference": "a5d06521aedbb8d5744ed17c83cbdcb1b195607b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/f069d2cb1c97ca69efd3f9325c81d29b00290112",
-                "reference": "f069d2cb1c97ca69efd3f9325c81d29b00290112",
+                "url": "https://api.github.com/repos/mongodb/mongo-php-library/zipball/a5d06521aedbb8d5744ed17c83cbdcb1b195607b",
+                "reference": "a5d06521aedbb8d5744ed17c83cbdcb1b195607b",
                 "shasum": ""
             },
             "require": {
                 "composer-runtime-api": "^2.0",
-                "ext-mongodb": "^1.21.0",
+                "ext-mongodb": "^2.5",
                 "php": "^8.1",
-                "psr/log": "^1.1.4|^2|^3"
+                "psr/log": "^1.1.4|^2|^3",
+                "symfony/polyfill-php84": "^1.38",
+                "symfony/polyfill-php85": "^1.33"
             },
             "replace": {
                 "mongodb/builder": "*"
@@ -2252,9 +2254,9 @@
                 "doctrine/coding-standard": "^12.0",
                 "phpstan/phpstan": "2.3.3",
                 "phpunit/phpunit": "^10.5.35",
-                "rector/rector": "2.5.9",
+                "rector/rector": "~2.6.4",
                 "squizlabs/php_codesniffer": "^3.7",
-                "vimeo/psalm": "6.5.*"
+                "vimeo/psalm": "~6.14.2"
             },
             "type": "library",
             "extra": {
@@ -2298,9 +2300,9 @@
             ],
             "support": {
                 "issues": "https://github.com/mongodb/mongo-php-library/issues",
-                "source": "https://github.com/mongodb/mongo-php-library/tree/1.21.6"
+                "source": "https://github.com/mongodb/mongo-php-library/tree/2.5.2"
             },
-            "time": "2026-11-03T09:23:49+00:00"
+            "time": "2026-12-01T09:03:06+00:00"
         },
         {
             "name": "monolog/monolog",
