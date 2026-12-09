@@ -78,6 +78,7 @@ class OrderController extends Controller
             'shippingDetails' => 'required|array',
             'shippingDetails.courier' => 'required|string|max:100',
             'shippingDetails.address' => 'required|string|min:10|max:500',
+            'shippingDetails.shippingCost' => 'nullable|integer|min:0|max:1000000',
             'paymentMethod' => 'nullable|string|max:50',
             'voucherCode' => 'nullable|string|max:50',
             'customerName' => 'nullable|string|max:100',
@@ -175,6 +176,27 @@ class OrderController extends Controller
         }
 
         $totalAmount = max(0, $subtotal - $discount);
+
+        // Ongkir dari frontend (dipilih user), TAPI dibatasi opsi resmi server.
+        // Mencegah manipulasi: ongkir > opsi termahal ditolak.
+        $allowedShipping = [0, 25000, 35000, 50000];
+        $shippingCost = (int) ($request->shippingDetails['shippingCost'] ?? 0);
+        if (!in_array($shippingCost, $allowedShipping, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ongkos kirim tidak valid.',
+                'errors' => ['shippingDetails.shippingCost' => ['Nilai ongkir tidak dikenal.']],
+            ], 422);
+        }
+        // Gratis ongkir hanya bila subtotal memenuhi syarat (sinkron dgn frontend)
+        $freeThreshold = 1500000;
+        if ($shippingCost === 0 && $subtotal < $freeThreshold) {
+            return response()->json([
+                'success' => false,
+                'message' => "Gratis ongkir hanya untuk subtotal >= Rp {$freeThreshold}.",
+            ], 422);
+        }
+        $totalAmount = max(0, $totalAmount + $shippingCost);
         do {
             $orderNumber = '#RG-' . date('Ymd') . random_int(1000, 9999);
         } while (Order::where('orderNumber', $orderNumber)->exists());
@@ -185,6 +207,7 @@ class OrderController extends Controller
             'customerName' => $user ? $user->name : ($request->input('customerName', 'Tamu')),
             'customerEmail' => $user ? $user->email : ($request->input('customerEmail', '')),
             'totalAmount' => $totalAmount,
+            'shippingCost' => $shippingCost,
             'status' => 'Diproses',
             'shippingDetails' => $request->shippingDetails,
             'items' => $orderItems,

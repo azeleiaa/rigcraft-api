@@ -15,6 +15,7 @@ class Order extends Model
         'customerName',
         'customerEmail',
         'totalAmount',
+        'shippingCost', // ongkir resmi yang ikut dibayar via Midtrans
         'status', // 'Menunggu Pembayaran', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'
         'shippingDetails', // { courier, address }
         'items', // [ { productId, name, priceAtPurchase, quantity, selectedSpecs } ]
@@ -28,6 +29,7 @@ class Order extends Model
 
     protected $casts = [
         'totalAmount' => 'integer',
+        'shippingCost' => 'integer',
         'shippingDetails' => 'array',
         'items' => 'array',
         'voucherDiscount' => 'integer',

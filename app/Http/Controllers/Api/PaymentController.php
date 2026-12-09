@@ -75,6 +75,15 @@ class PaymentController extends Controller
                 'name' => substr((string) ($item['name'] ?? 'Produk'), 0, 50),
             ];
         }
+        // Ongkir sebagai item Midtrans agar rincian popup = total yang dibayar
+        if ((int) ($order->shippingCost ?? 0) > 0) {
+            $itemDetails[] = [
+                'id' => 'ongkir',
+                'price' => (int) $order->shippingCost,
+                'quantity' => 1,
+                'name' => substr('Ongkir '.($order->shippingDetails['courier'] ?? ''), 0, 50),
+            ];
+        }
 
         $params = [
             'transaction_details' => [
