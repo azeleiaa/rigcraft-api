@@ -52,14 +52,14 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Pesanan ini sudah dibayar.'], 422);
         }
 
-        // Selalu buat token baru agar user bisa ganti metode bayar
-        // (token lama mengunci metode pertama di popup Snap).
-        // midtransOrderId direuse agar tidak menumpuk transaksi di Midtrans.
+        // Selalu buat token + order_id baru agar user bisa ganti metode bayar.
+        // (order_id lama yang masih pending tidak bisa dipakai ulang oleh Midtrans.)
+        // Webhook mencocokkan via prefix orderNumber, jadi order tetap ketemu.
 
         // Midtrans: order_id hanya boleh alfanumerik + - _ ~ .
         // orderNumber kita (#RG-...) mengandung '#', jadi sanitasi dulu.
-        $midtransOrderId = ($order->midtransOrderId ?? null)
-            ?: 'RG-'.preg_replace('/[^A-Za-z0-9\-_~.]/', '', (string) $order->orderNumber).'-'.time();
+        // SELALU baru (timestamp) agar tidak "has already been taken".
+        $midtransOrderId = 'RG-'.preg_replace('/[^A-Za-z0-9\-_~.]/', '', (string) $order->orderNumber).'-'.time();
         $itemDetails = [];
         foreach ($order->items ?? [] as $item) {
             $itemDetails[] = [
@@ -149,9 +149,21 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Signature tidak valid.'], 403);
         }
 
-        $order = Order::where('midtransOrderId', $orderId)->first()
-            // Fallback: order_id lama = orderNumber mentah
-            ?? Order::where('orderNumber', $orderId)->first();
+        $order = Order::where('midtransOrderId', $orderId)->first();
+        if (!$order) {
+            // order_id = RG-<orderNumber-tanpa-#>-<timestamp>:
+            // cocokkan via prefix orderNumber (tanpa # dan tanpa timestamp).
+            $orders = Order::orderBy('created_at', 'desc')->limit(50)->get();
+            foreach ($orders as $candidate) {
+                $prefix = 'RG-'.preg_replace('/[^A-Za-z0-9\-_~.]/', '', (string) $candidate->orderNumber);
+                if (str_starts_with($orderId, $prefix)) {
+                    $order = $candidate;
+                    break;
+                }
+            }
+        }
+        // Fallback terakhir: order_id lama = orderNumber mentah
+        $order ??= Order::where('orderNumber', $orderId)->first();
 
         if (!$order) {
             return response()->json(['success' => false, 'message' => 'Order tidak ditemukan.'], 404);
