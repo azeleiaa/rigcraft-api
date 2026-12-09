@@ -16,7 +16,7 @@ class PaymentController extends Controller
 {
     private function configure(): ?string
     {
-        $serverKey = config('services.midtrans.server_key');
+        $serverKey = trim((string) config('services.midtrans.server_key'));
         if (empty($serverKey)) {
             return 'MIDTRANS_SERVER_KEY belum diisi di environment server.';
         }
@@ -128,7 +128,7 @@ class PaymentController extends Controller
      */
     public function notification(Request $request)
     {
-        $serverKey = config('services.midtrans.server_key');
+        $serverKey = trim((string) config('services.midtrans.server_key'));
         if (empty($serverKey)) {
             return response()->json(['success' => false, 'message' => 'Server key belum dikonfigurasi.'], 500);
         }
