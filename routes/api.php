@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\SettingsController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,9 @@ Route::prefix('v1')->group(function () {
 
     // Public reviews (FR-007)
     Route::get('reviews', [ReviewController::class, 'index']);
+
+    // Profil toko publik (dipakai footer, halaman Tentang, & checkout)
+    Route::get('settings', [SettingsController::class, 'show']);
 
     // -------------------------------------------------------------
     // Authenticated User Routes (Customer / Admin)
@@ -97,6 +101,9 @@ Route::prefix('v1')->group(function () {
         Route::post('vouchers', [AdminController::class, 'storeVoucher']);
         Route::put('vouchers/{id}', [AdminController::class, 'updateVoucher']);
         Route::delete('vouchers/{id}', [AdminController::class, 'deleteVoucher']);
+
+        // Profil toko (disimpan ke database, tampil di storefront)
+        Route::put('settings', [SettingsController::class, 'update']);
     });
 });
 
