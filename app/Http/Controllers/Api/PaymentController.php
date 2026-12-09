@@ -52,18 +52,9 @@ class PaymentController extends Controller
             return response()->json(['success' => false, 'message' => 'Pesanan ini sudah dibayar.'], 422);
         }
 
-        // Reuse token yang masih pending agar tidak duplikat transaksi di Midtrans
-        if (!empty($order->snapToken) && ($order->paymentStatus ?? 'pending') === 'pending') {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'snapToken' => $order->snapToken,
-                    'orderNumber' => $order->orderNumber,
-                    'totalAmount' => (int) $order->totalAmount,
-                    'isProduction' => (bool) config('services.midtrans.is_production', false),
-                ],
-            ]);
-        }
+        // Selalu buat token baru agar user bisa ganti metode bayar
+        // (token lama mengunci metode pertama di popup Snap).
+        // midtransOrderId direuse agar tidak menumpuk transaksi di Midtrans.
 
         // Midtrans: order_id hanya boleh alfanumerik + - _ ~ .
         // orderNumber kita (#RG-...) mengandung '#', jadi sanitasi dulu.
