@@ -146,6 +146,13 @@ class PaymentController extends Controller
 
         $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
         if (!hash_equals($expected, $signature)) {
+            \Illuminate\Support\Facades\Log::warning('Midtrans webhook: signature mismatch.', [
+                'order_id' => $orderId,
+                'status_code' => $statusCode,
+                'server_key_prefix' => substr($serverKey, 0, 14),
+                'server_key_len' => strlen($serverKey),
+            ]);
+
             return response()->json(['success' => false, 'message' => 'Signature tidak valid.'], 403);
         }
 
@@ -166,6 +173,8 @@ class PaymentController extends Controller
         $order ??= Order::where('orderNumber', $orderId)->first();
 
         if (!$order) {
+            \Illuminate\Support\Facades\Log::warning('Midtrans webhook: order tidak ketemu.', ['order_id' => $orderId]);
+
             return response()->json(['success' => false, 'message' => 'Order tidak ditemukan.'], 404);
         }
 
