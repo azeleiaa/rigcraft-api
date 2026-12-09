@@ -16,6 +16,10 @@ class OrderController extends Controller
      */
     public function validateVoucher(Request $request)
     {
+        $request->validate([
+            'code' => 'required|string|max:50',
+            'subtotal' => 'required|numeric|min:0',
+        ]);
         $code = strtoupper(trim($request->input('code', '')));
         $subtotal = (int) $request->input('subtotal', 0);
 
@@ -67,12 +71,17 @@ class OrderController extends Controller
     public function checkout(Request $request)
     {
         $request->validate([
-            'items' => 'required|array|min:1',
+            'items' => 'required|array|min:1|max:50',
+            'items.*.productId' => 'required|string|size:24|regex:/^[a-f\d]{24}$/i',
+            'items.*.quantity' => 'required|integer|min:1|max:99',
+            'items.*.selectedSpecs' => 'sometimes|nullable|array',
             'shippingDetails' => 'required|array',
-            'shippingDetails.courier' => 'required|string',
-            'shippingDetails.address' => 'required|string',
-            'paymentMethod' => 'nullable|string',
-            'voucherCode' => 'nullable|string',
+            'shippingDetails.courier' => 'required|string|max:100',
+            'shippingDetails.address' => 'required|string|min:10|max:500',
+            'paymentMethod' => 'nullable|string|max:50',
+            'voucherCode' => 'nullable|string|max:50',
+            'customerName' => 'nullable|string|max:100',
+            'customerEmail' => 'nullable|email|max:255',
         ]);
 
         $user = auth('api')->user();

@@ -19,6 +19,18 @@ class BuilderController extends Controller
         $componentIds = $request->input('components', []);
 
         if (empty($componentIds)) {
+            $request->validate([
+                'processor' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'cpu' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'motherboard' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'mainboard' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'ram' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'memory' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'gpu' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'vga' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'psu' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+                'power' => 'nullable|string|size:24|regex:/^[a-f\d]{24}$/i',
+            ]);
             foreach (['processor', 'cpu', 'motherboard', 'mainboard', 'ram', 'memory', 'gpu', 'vga', 'psu', 'power'] as $key) {
                 $value = $request->input($key);
                 if (is_string($value) && $value !== '') {
@@ -35,6 +47,18 @@ class BuilderController extends Controller
                 if (is_array($value) && isset($value['productId'])) {
                     $componentIds[$key] = $value['productId'];
                 }
+            }
+            // ID harus 24-char hex Mongo; tolak mentah sebelum query
+            $validator = \Illuminate\Support\Facades\Validator::make(
+                ['components' => $componentIds],
+                ['components.*' => 'required|string|size:24|regex:/^[a-f\d]{24}$/i']
+            );
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ID komponen tidak valid (harus 24 karakter hex MongoDB).',
+                    'errors' => $validator->errors(),
+                ], 422);
             }
         }
 

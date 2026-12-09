@@ -160,6 +160,32 @@ class RigCraftApiTest extends TestCase
             'code' => 'TIDAKADA_' . uniqid(),
             'subtotal' => 10000000,
         ])->assertStatus(404);
+
+        // Tanpa subtotal / code kosong -> 422 (aturan baru)
+        $this->postJson('/api/v1/vouchers/validate', ['code' => 'X'])->assertStatus(422);
+        $this->postJson('/api/v1/vouchers/validate', ['subtotal' => 1000])->assertStatus(422);
+    }
+
+    /**
+     * Test builder menolak ID komponen yang bukan 24-char hex Mongo.
+     */
+    public function test_builder_rejects_invalid_ids(): void
+    {
+        // Bentuk PRD dengan ID sampah -> 422
+        $this->postJson('/api/v1/builder/validate', [
+            'processor' => 'bukan-object-id',
+        ])->assertStatus(422);
+
+        // Bentuk legacy components dengan ID sampah -> 422
+        $this->postJson('/api/v1/builder/validate', [
+            'components' => ['processor' => '123'],
+        ])->assertStatus(422);
+
+        // ID valid tapi tidak ada di DB -> tetap 200 (dianggap belum dipilih)
+        $this->postJson('/api/v1/builder/validate', [
+            'processor' => '000000000000000000000000',
+            'motherboard' => '000000000000000000000001',
+        ])->assertStatus(200);
     }
 
     /**
