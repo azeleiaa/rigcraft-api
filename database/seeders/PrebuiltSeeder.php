@@ -62,7 +62,8 @@ class PrebuiltSeeder extends Seeder
                 'image_url' => 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
                     'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
-                    'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1741392076269-471898558663?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'AMD Ryzen 9 7950X3D (16 Core / 32 Thread, up to 5.7GHz)',
@@ -99,9 +100,10 @@ class PrebuiltSeeder extends Seeder
                 'price' => 24999000,
                 'stock' => 8,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1779452525206-b3bb841dd4e6?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1779452525206-b3bb841dd4e6?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1696710257827-75e2e5954059?auto=format&fit=crop&w=1400&q=90',
                     'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
@@ -139,10 +141,11 @@ class PrebuiltSeeder extends Seeder
                 'price' => 29500000,
                 'stock' => 6,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1696710257827-75e2e5954059?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
+                    'https://images.unsplash.com/photo-1696710257827-75e2e5954059?auto=format&fit=crop&w=1400&q=90',
                     'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
-                    'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1741392076269-471898558663?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'AMD Ryzen 9 7900 (12 Core / 24 Thread, up to 5.4GHz)',
@@ -178,9 +181,10 @@ class PrebuiltSeeder extends Seeder
                 'price' => 8999000,
                 'stock' => 15,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1593640495253-23196b27a87f?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'Intel Core i5-13400 (10 Core / 16 Thread, up to 4.6GHz)',
@@ -212,10 +216,11 @@ class PrebuiltSeeder extends Seeder
                 'price' => 31500000,
                 'stock' => 5,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1775410633801-5d7997f795c6?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
-                    'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1775410633801-5d7997f795c6?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1783783197323-31f5291db6f7?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'AMD Ryzen 7 7800X3D (8 Core / 16 Thread, up to 5.0GHz)',
@@ -251,10 +256,10 @@ class PrebuiltSeeder extends Seeder
                 'price' => 14999000,
                 'stock' => 10,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1593640495253-23196b27a87f?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
-                    'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1593640495253-23196b27a87f?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'Intel Core i7-13700 (16 Core / 24 Thread, up to 5.2GHz)',
@@ -290,9 +295,10 @@ class PrebuiltSeeder extends Seeder
                 'price' => 15999000,
                 'stock' => 10,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1783783197323-31f5291db6f7?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1783783197323-31f5291db6f7?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'AMD Ryzen 5 7600 (6 Core / 12 Thread, up to 5.1GHz)',
@@ -328,8 +334,9 @@ class PrebuiltSeeder extends Seeder
                 'price' => 9499000,
                 'stock' => 18,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
+                    'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
                     'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
@@ -366,10 +373,11 @@ class PrebuiltSeeder extends Seeder
                 'price' => 43999000,
                 'stock' => 4,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1779452525206-b3bb841dd4e6?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1400&q=90',
-                    'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1779452525206-b3bb841dd4e6?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1741392076269-471898558663?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1783783197323-31f5291db6f7?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'Intel Core i9-14900K (24 Core / 32 Thread, up to 6.0GHz)',
@@ -405,10 +413,11 @@ class PrebuiltSeeder extends Seeder
                 'price' => 19999000,
                 'stock' => 7,
                 'status' => 'Aktif',
-                'image_url' => 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1400&q=90',
+                'image_url' => 'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
                 'gallery_images' => [
-                    'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=1400&q=90',
-                    'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1741392076269-471898558663?auto=format&fit=crop&w=1400&q=90',
+                    'https://images.unsplash.com/photo-1779452525206-b3bb841dd4e6?auto=format&fit=crop&w=1400&q=90',
                 ],
                 'specs' => [
                     'processor' => 'Intel Core i7-14700F (20 Core / 28 Thread, up to 5.4GHz)',
