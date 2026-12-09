@@ -243,6 +243,51 @@ class OrderController extends Controller
     }
 
     /**
+     * Upload bukti pembayaran QR statis (pemilik order, maks ~2MB JPEG/PNG).
+     * Disimpan sebagai base64 data-URL di order.paymentProof.
+     */
+    public function uploadProof(Request $request, $id)
+    {
+        $request->validate([
+            'proof' => 'required|string|max:3000000',
+        ]);
+
+        $proof = trim($request->input('proof', ''));
+        if (!preg_match('#^data:image/(jpeg|png|webp);base64,#i', $proof)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Format bukti harus gambar JPEG/PNG/WebP (data-URL base64).',
+            ], 422);
+        }
+
+        $userId = (string) auth('api')->id();
+        $order = Order::where('_id', $id)->where('userId', $userId)->first();
+
+        if (!$order) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan tidak ditemukan.',
+            ], 404);
+        }
+
+        if (!in_array($order->status, ['Menunggu Pembayaran', 'Diproses'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => "Pesanan berstatus {$order->status} tidak perlu bukti bayar.",
+            ], 422);
+        }
+
+        $order->paymentProof = $proof;
+        $order->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Bukti pembayaran terkirim. Admin akan memverifikasi.',
+            'data' => ['id' => (string) $order->_id],
+        ]);
+    }
+
+    /**
      * Get order history for current user.
      */
     public function userOrders()

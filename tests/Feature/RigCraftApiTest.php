@@ -122,33 +122,49 @@ class RigCraftApiTest extends TestCase
     {
         $this->getJson('/api/v1/cart')->assertStatus(401);
         $this->postJson('/api/v1/orders', [])->assertStatus(401);
-        // Snap token juga butuh auth
-        $this->postJson('/api/v1/orders/000000000000000000000000/snap-token')->assertStatus(401);
+        // Bukti bayar juga butuh auth
+        $this->postJson('/api/v1/orders/000000000000000000000000/proof', [])->assertStatus(401);
+        // Snap token NONAKTIF (QR statis) -> route tidak ada = 404
+        $this->postJson('/api/v1/orders/000000000000000000000000/snap-token')->assertStatus(404);
     }
 
     /**
-     * Test Midtrans webhook: tolak signature palsu, tolak payload kosong.
-     * (Tidak hit API Midtrans asli.)
+     * Test endpoint bukti bayar: validasi format + kepemilikan.
+     */
+    public function test_upload_proof_guards(): void
+    {
+        $email = 'proof_' . uniqid() . '@example.com';
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Proof Tester',
+            'email' => $email,
+            'password' => 'password123',
+        ])->assertStatus(201);
+
+        $token = $this->postJson('/api/v1/auth/login', [
+            'email' => $email,
+            'password' => 'password123',
+        ])->json('data.token');
+        $auth = ['Authorization' => "Bearer {$token}"];
+
+        // Format bukan gambar -> 422
+        $this->postJson('/api/v1/orders/000000000000000000000000/proof', [
+            'proof' => 'bukan-gambar',
+        ], $auth)->assertStatus(422);
+
+        // Order orang lain / tidak ada -> 404
+        $this->postJson('/api/v1/orders/000000000000000000000000/proof', [
+            'proof' => 'data:image/png;base64,iVBORw0KGgo=',
+        ], $auth)->assertStatus(404);
+    }
+
+    /**
+     * Test Midtrans webhook NONAKTIF (QR statis): route tidak ada = 404.
+     * PaymentController dipertahankan untuk dihidupkan lagi — jangan hapus.
      */
     public function test_midtrans_notification_guards(): void
     {
-        // Tanpa server key -> 500 konfigurasi (aman: tidak bocor apa pun)
         $this->postJson('/api/v1/midtrans/notification', [])
-            ->assertStatus(500);
-
-        // Dengan server key dummy: payload kosong -> 400
-        config(['services.midtrans.server_key' => 'dummy-test-key']);
-        $this->postJson('/api/v1/midtrans/notification', [])
-            ->assertStatus(400);
-
-        // Signature salah -> 403
-        $this->postJson('/api/v1/midtrans/notification', [
-            'order_id' => 'TEST-' . uniqid(),
-            'status_code' => '200',
-            'gross_amount' => '100000',
-            'signature_key' => 'palsu',
-            'transaction_status' => 'settlement',
-        ])->assertStatus(403);
+            ->assertStatus(404);
     }
 
     /**

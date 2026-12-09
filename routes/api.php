@@ -44,7 +44,9 @@ Route::prefix('v1')->group(function () {
     Route::post('vouchers/validate', [OrderController::class, 'validateVoucher']);
 
     // Midtrans webhook (tanpa auth; verifikasi signature_key)
-    Route::post('midtrans/notification', [PaymentController::class, 'notification']);
+    // NONAKTIF: pembayaran pakai QR statis (keputusan + dosen). Endpoint +
+    // PaymentController dipertahankan agar bisa dihidupkan lagi — jangan hapus.
+    // Route::post('midtrans/notification', [PaymentController::class, 'notification']);
 
     // Public reviews (FR-007)
     Route::get('reviews', [ReviewController::class, 'index']);
@@ -67,9 +69,12 @@ Route::prefix('v1')->group(function () {
         Route::post('orders', [OrderController::class, 'checkout']);
         Route::get('orders', [OrderController::class, 'userOrders']);
         Route::put('orders/{id}/cancel', [OrderController::class, 'cancelOrder']);
+        // Bukti bayar QR statis (pemilik order)
+        Route::post('orders/{id}/proof', [OrderController::class, 'uploadProof']);
 
         // Midtrans Snap token untuk order milik sendiri
-        Route::post('orders/{id}/snap-token', [PaymentController::class, 'snapToken']);
+        // NONAKTIF: pembayaran pakai QR statis. Dipertahankan, jangan hapus.
+        // Route::post('orders/{id}/snap-token', [PaymentController::class, 'snapToken']);
 
         // Reviews (submit as logged-in user)
         Route::post('reviews', [ReviewController::class, 'store']);

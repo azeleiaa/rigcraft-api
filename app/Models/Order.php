@@ -15,16 +15,17 @@ class Order extends Model
         'customerName',
         'customerEmail',
         'totalAmount',
-        'shippingCost', // ongkir resmi yang ikut dibayar via Midtrans
+        'shippingCost', // ongkir resmi yang ikut dibayar
         'status', // 'Menunggu Pembayaran', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'
         'shippingDetails', // { courier, address }
         'items', // [ { productId, name, priceAtPurchase, quantity, selectedSpecs } ]
         'voucherId',
         'voucherDiscount',
-        'paymentMethod',
-        'snapToken', // Midtrans Snap token (dibuat per order)
-        'midtransOrderId', // order_id unik untuk Midtrans (boleh beda dgn orderNumber)
-        'paymentStatus', // 'pending' | 'paid' | 'expired' | 'failed'
+        'paymentMethod', // 'QR Statis' | 'Midtrans Snap' (nonaktif)
+        'paymentProof', // base64 data-URL bukti transfer (maks ~2MB) — null bila belum ada
+        'snapToken', // Midtrans Snap token — NONAKTIF (QR statis), dipertahankan untuk dihidupkan lagi
+        'midtransOrderId', // NONAKTIF, dipertahankan untuk dihidupkan lagi
+        'paymentStatus', // 'pending' | 'paid' | 'expired' | 'failed' — NONAKTIF, dipertahankan
     ];
 
     protected $casts = [
