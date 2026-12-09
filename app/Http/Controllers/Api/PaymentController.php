@@ -65,7 +65,10 @@ class PaymentController extends Controller
             ]);
         }
 
-        $midtransOrderId = ($order->midtransOrderId ?? null) ?: $order->orderNumber.'-'.time();
+        // Midtrans: order_id hanya boleh alfanumerik + - _ ~ .
+        // orderNumber kita (#RG-...) mengandung '#', jadi sanitasi dulu.
+        $midtransOrderId = ($order->midtransOrderId ?? null)
+            ?: 'RG-'.preg_replace('/[^A-Za-z0-9\-_~.]/', '', (string) $order->orderNumber).'-'.time();
         $itemDetails = [];
         foreach ($order->items ?? [] as $item) {
             $itemDetails[] = [
