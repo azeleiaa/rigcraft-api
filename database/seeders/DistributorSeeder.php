@@ -12,6 +12,8 @@ use Illuminate\Database\Seeder;
  * file .xls distributor; TIDAK dikomit karena binary 1.2MB).
  *
  * Menjalankan truncate() lalu insert ulang, jadi DB selalu == Excel terbaru.
+ * Prebuilt PC RigCraft dijalankan ulang di akhir lewat PrebuiltSeeder
+ * (additive, _id stabil) supaya katalog prebuilt tidak ikut terhapus.
  * JANGAN jalankan di production yang punya order aktif tanpa backup —
  * order lama menyimpan productId yang ikut terhapus.
  *
@@ -87,6 +89,9 @@ class DistributorSeeder extends Seeder
                 $this->command?->line("  - {$line}");
             }
         }
+
+        // Truncate di atas ikut menghapus prebuilt; pasang ulang katalognya.
+        $this->call(PrebuiltSeeder::class);
     }
 
     private function readCsv(string $path): array
