@@ -81,6 +81,9 @@ class OrderController extends Controller
             'shippingDetails' => 'required|array',
             'shippingDetails.courier' => 'required|string|max:100',
             'shippingDetails.address' => 'required|string|min:10|max:500',
+            'shippingDetails.city' => 'nullable|string|max:100',
+            'shippingDetails.province' => 'nullable|string|max:100',
+            'shippingDetails.postal' => 'nullable|string|max:10',
             'shippingDetails.shippingCost' => 'nullable|integer|min:0|max:1000000',
             'paymentMethod' => 'nullable|string|max:50',
             'voucherCode' => 'nullable|string|max:50',
@@ -200,24 +203,29 @@ class OrderController extends Controller
 
         $totalAmount = max(0, $subtotal - $discount + $assemblyFee);
 
-        // Ongkir dari frontend (dipilih user), TAPI dibatasi opsi resmi server.
-        // Mencegah manipulasi: ongkir > opsi termahal ditolak.
-        $allowedShipping = [0, 25000, 35000, 50000];
+        // Ongkir hanya gratis untuk Kota Denpasar. Wilayah lain wajib memakai
+        // salah satu opsi resmi; nilai dihitung ulang di server.
+        $shippingCity = strtolower(trim((string) ($request->shippingDetails['city'] ?? '')));
+        $isDenpasar = str_contains($shippingCity, 'denpasar');
         $shippingCost = (int) ($request->shippingDetails['shippingCost'] ?? 0);
-        if (!in_array($shippingCost, $allowedShipping, true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Ongkos kirim tidak valid.',
-                'errors' => ['shippingDetails.shippingCost' => ['Nilai ongkir tidak dikenal.']],
-            ], 422);
-        }
-        // Gratis ongkir hanya bila subtotal memenuhi syarat (sinkron dgn frontend)
-        $freeThreshold = 1500000;
-        if ($shippingCost === 0 && $subtotal < $freeThreshold) {
-            return response()->json([
-                'success' => false,
-                'message' => "Gratis ongkir hanya untuk subtotal >= Rp {$freeThreshold}.",
-            ], 422);
+
+        if ($isDenpasar) {
+            if ($shippingCost !== 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Ongkos kirim Kota Denpasar seharusnya gratis.',
+                    'errors' => ['shippingDetails.shippingCost' => ['Kota Denpasar gratis ongkir.']],
+                ], 422);
+            }
+        } else {
+            $allowedShipping = [25000, 35000, 50000];
+            if (!in_array($shippingCost, $allowedShipping, true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Ongkos kirim tidak valid.',
+                    'errors' => ['shippingDetails.shippingCost' => ['Nilai ongkir tidak dikenal.']],
+                ], 422);
+            }
         }
         $totalAmount = max(0, $totalAmount + $shippingCost);
         do {
