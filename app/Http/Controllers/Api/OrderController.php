@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+    /** Biaya jasa rakit + instalasi OS. Harus sama dengan ASSEMBLY_FEE di Checkout.tsx. */
+    private const ASSEMBLY_FEE = 250000;
+
     /**
      * Validate a promo voucher code.
      */
@@ -81,6 +84,7 @@ class OrderController extends Controller
             'shippingDetails.shippingCost' => 'nullable|integer|min:0|max:1000000',
             'paymentMethod' => 'nullable|string|max:50',
             'voucherCode' => 'nullable|string|max:50',
+            'assemblyService' => 'sometimes|boolean',
             'customerName' => 'nullable|string|max:100',
             'customerEmail' => 'nullable|email|max:255',
         ]);
@@ -136,6 +140,30 @@ class OrderController extends Controller
             ];
         }
 
+        // Jasa rakit opsional: hanya untuk pesanan yang berisi sparepart.
+        // Biaya ditentukan server agar tidak bisa dimanipulasi dari frontend.
+        $assemblyService = $request->boolean('assemblyService');
+        $assemblyFee = 0;
+        if ($assemblyService) {
+            $hasComponent = false;
+            foreach ($orderItems as $ordered) {
+                $orderedProduct = $products->get($ordered['productId']);
+                if ($orderedProduct && $orderedProduct->type !== 'prebuilt_pc') {
+                    $hasComponent = true;
+                    break;
+                }
+            }
+
+            if (!$hasComponent) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Jasa rakit hanya tersedia untuk pembelian sparepart.',
+                ], 422);
+            }
+
+            $assemblyFee = self::ASSEMBLY_FEE;
+        }
+
         // Apply voucher if present
         $discount = 0;
         $voucherId = null;
@@ -175,7 +203,7 @@ class OrderController extends Controller
             }
         }
 
-        $totalAmount = max(0, $subtotal - $discount);
+        $totalAmount = max(0, $subtotal - $discount + $assemblyFee);
 
         // Ongkir dari frontend (dipilih user), TAPI dibatasi opsi resmi server.
         // Mencegah manipulasi: ongkir > opsi termahal ditolak.
@@ -213,6 +241,8 @@ class OrderController extends Controller
             'items' => $orderItems,
             'voucherId' => $voucherId,
             'voucherDiscount' => $discount,
+            'assemblyService' => $assemblyService,
+            'assemblyFee' => $assemblyFee,
             'paymentMethod' => $request->paymentMethod ?? 'Transfer Bank',
         ]);
 
@@ -237,6 +267,8 @@ class OrderController extends Controller
                 'id' => (string) $order->_id,
                 'orderNumber' => $order->orderNumber,
                 'totalAmount' => $order->totalAmount,
+                'assemblyService' => $order->assemblyService,
+                'assemblyFee' => $order->assemblyFee,
                 'status' => $order->status,
             ],
         ], 201);

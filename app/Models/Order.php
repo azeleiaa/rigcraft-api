@@ -21,6 +21,8 @@ class Order extends Model
         'items', // [ { productId, name, priceAtPurchase, quantity, selectedSpecs } ]
         'voucherId',
         'voucherDiscount',
+        'assemblyService', // true bila user memilih PC dirakit teknisi
+        'assemblyFee', // biaya jasa rakit + instalasi OS (Rp)
         'paymentMethod', // 'QR Statis' | 'Midtrans Snap' (nonaktif)
         'paymentProof', // base64 data-URL bukti transfer (maks ~2MB) — null bila belum ada
         'snapToken', // Midtrans Snap token — NONAKTIF (QR statis), dipertahankan untuk dihidupkan lagi
@@ -34,6 +36,8 @@ class Order extends Model
         'shippingDetails' => 'array',
         'items' => 'array',
         'voucherDiscount' => 'integer',
+        'assemblyService' => 'boolean',
+        'assemblyFee' => 'integer',
     ];
 }
 
