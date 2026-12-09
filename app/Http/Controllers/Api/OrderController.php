@@ -75,7 +75,7 @@ class OrderController extends Controller
     {
         $request->validate([
             'items' => 'required|array|min:1|max:50',
-            'items.*.productId' => 'required|string|size:24|regex:/^[a-f\d]{24}$/i',
+            'items.*.productId' => 'required|string|min:1|max:100',
             'items.*.quantity' => 'required|integer|min:1|max:99',
             'items.*.selectedSpecs' => 'sometimes|nullable|array',
             'shippingDetails' => 'required|array',
@@ -140,8 +140,8 @@ class OrderController extends Controller
             ];
         }
 
-        // Jasa rakit opsional: hanya untuk pesanan yang berisi sparepart.
-        // Biaya ditentukan server agar tidak bisa dimanipulasi dari frontend.
+        // Jasa rakit opsional. Untuk sparepart ada biaya; untuk prebuilt
+        // pilihan ini hanya menentukan "langsung dirakit" atau dikirim terpisah.
         $assemblyService = $request->boolean('assemblyService');
         $assemblyFee = 0;
         if ($assemblyService) {
@@ -154,14 +154,9 @@ class OrderController extends Controller
                 }
             }
 
-            if (!$hasComponent) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Jasa rakit hanya tersedia untuk pembelian sparepart.',
-                ], 422);
+            if ($hasComponent) {
+                $assemblyFee = self::ASSEMBLY_FEE;
             }
-
-            $assemblyFee = self::ASSEMBLY_FEE;
         }
 
         // Apply voucher if present

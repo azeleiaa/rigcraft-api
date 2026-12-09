@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\Request;
@@ -47,11 +48,49 @@ class ReviewController extends Controller
         }
 
         $user = auth('api')->user();
+        $userId = (string) $user->_id;
+        $email = strtolower(trim((string) ($user->email ?? '')));
+        $productId = (string) $product->_id;
+
+        // Ulasan hanya untuk produk yang benar-benar dibeli (pesanan diproses/dikirim/selesai).
+        $orders = Order::where('userId', $userId)->get();
+        if ($orders->isEmpty() && $email !== '') {
+            $orders = Order::where('customerEmail', $email)->get();
+        }
+
+        $purchased = $orders->contains(function ($order) use ($productId) {
+            $status = strtolower(trim((string) ($order->status ?? '')));
+            if (!in_array($status, ['diproses', 'dikirim', 'selesai'], true)) {
+                return false;
+            }
+            $items = is_array($order->items) ? $order->items : [];
+            foreach ($items as $item) {
+                if ((string) ($item['productId'] ?? '') === $productId) {
+                    return true;
+                }
+            }
+            return false;
+        });
+
+        if (!$purchased) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ulasan hanya bisa ditulis setelah kamu membeli produk ini dan pesanan diproses.',
+            ], 422);
+        }
+
+        $alreadyReviewed = Review::where('userId', $userId)->where('productId', $productId)->exists();
+        if ($alreadyReviewed) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kamu sudah pernah mengulas produk ini.',
+            ], 422);
+        }
 
         $review = Review::create([
-            'userId' => (string) $user->_id,
+            'userId' => $userId,
             'userName' => $user->name,
-            'productId' => (string) $product->_id,
+            'productId' => $productId,
             'rating' => (int) $validated['rating'],
             'comment' => trim($validated['comment']),
         ]);
