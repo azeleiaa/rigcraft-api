@@ -1,16 +1,101 @@
 {
   "info": {
     "name": "RigCraft API v1",
-    "description": "Koleksi endpoint backend RigCraft (Laravel + MongoDB + JWT). Isi {{baseUrl}} dan {{token}} di environment. Sumber kontrak: PRD-Backend-RigCraft.md.",
+    "description": "Koleksi lengkap endpoint backend RigCraft (Laravel + MongoDB + JWT).\n\nCara pakai cepat:\n1. Jalankan folder Auth -> Login (customer) untuk mengisi variabel {{token}}, atau Login Admin untuk {{adminToken}}.\n2. Jalankan Products -> List + filter + pagination untuk mengisi {{productId}} otomatis.\n3. Jalankan Voucher + Cart + Orders -> Checkout untuk mengisi {{orderId}}, lalu Upload payment proof.\n4. Endpoint admin memakai {{adminToken}} (login admin@rigcraft.com / admin123).\n\nDefault baseUrl mengarah ke server Railway production. Ganti ke http://localhost:8000/api/v1 jika menjalankan backend lokal.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
-    { "key": "token", "value": "" },
-    { "key": "productId", "value": "" },
-    { "key": "orderId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "https://rigcraft-api-production.up.railway.app/api/v1",
+      "description": "Base URL API v1. Ganti ke http://localhost:8000/api/v1 untuk backend lokal."
+    },
+    {
+      "key": "healthUrl",
+      "value": "https://rigcraft-api-production.up.railway.app/api/health",
+      "description": "Health check (di luar /api/v1)."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "description": "JWT customer. Terisi otomatis setelah request Login."
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "description": "JWT admin. Terisi otomatis setelah request Login Admin."
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "description": "ID produk contoh. Terisi otomatis dari List products."
+    },
+    {
+      "key": "prebuiltId",
+      "value": "nova-office",
+      "description": "Slug prebuilt untuk contoh detail."
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "description": "ID order. Terisi otomatis setelah Checkout berhasil."
+    },
+    {
+      "key": "adminProductId",
+      "value": "",
+      "description": "ID produk hasil Create product (untuk Update/Delete)."
+    },
+    {
+      "key": "voucherId",
+      "value": "",
+      "description": "ID voucher hasil Create voucher."
+    },
+    {
+      "key": "cpuId",
+      "value": "6b0f14cd9e365ba2d703b5c1",
+      "description": "Contoh CPU LGA1700."
+    },
+    {
+      "key": "moboId",
+      "value": "6b0f14ce9e365ba2d703b637",
+      "description": "Contoh Motherboard LGA1700 DDR5."
+    },
+    {
+      "key": "ramId",
+      "value": "6b0f14d09e365ba2d703b6da",
+      "description": "Contoh RAM DDR5."
+    },
+    {
+      "key": "gpuId",
+      "value": "6b0f14d19e365ba2d703b789",
+      "description": "Contoh GPU."
+    },
+    {
+      "key": "psuId",
+      "value": "6b0f14d39e365ba2d703b7fb",
+      "description": "Contoh PSU 750W."
+    },
+    {
+      "key": "proofDataUrl",
+      "value": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "description": "Contoh data-URL gambar 1x1 PNG untuk upload bukti bayar."
+    }
   ],
   "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{healthUrl}}",
+            "description": "Cek status API, koneksi MongoDB, dan app key (tanpa auth)."
+          }
+        }
+      ]
+    },
     {
       "name": "Auth",
       "item": [
@@ -18,34 +103,131 @@
           "name": "Register",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Adel Test\",\n  \"email\": \"adel_test_1797943550825@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/auth/register",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Adel Test\",\n  \"email\": \"adel_test@example.com\",\n  \"password\": \"password123\"\n}" }
+            "description": "Daftar customer baru. Response 201 berisi token."
           }
         },
         {
           "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 dan token ada', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data || {};",
+                  "  pm.expect(data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "const data = pm.response.json().data || {};",
+                  "if (data.token) pm.collectionVariables.set('token', data.token);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adel@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/auth/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"adel@example.com\",\n  \"password\": \"password123\"\n}" }
+            "description": "Login customer. Token otomatis disimpan ke variabel {{token}}."
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 dan token admin ada', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data || {};",
+                  "  pm.expect(data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "const data = pm.response.json().data || {};",
+                  "if (data.token) pm.collectionVariables.set('adminToken', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@rigcraft.com\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Login admin. Token otomatis disimpan ke variabel {{adminToken}}."
           }
         },
         {
           "name": "Me",
           "request": {
             "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": "{{baseUrl}}/auth/me",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "description": "Profil user login. Butuh {{token}}."
           }
         },
         {
           "name": "Logout",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": "{{baseUrl}}/auth/logout",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "description": "Logout dan blacklist token."
           }
         }
       ]
@@ -55,14 +237,61 @@
       "item": [
         {
           "name": "List + filter + pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 dan ada data', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data || [];",
+                  "if (data[0]) pm.collectionVariables.set('productId', data[0]._id || data[0].id || '');"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/products?search=rtx&category=GPU&brand=NVIDIA&min_price=1000000&max_price=20000000&socket=AM5&ramType=DDR5&sort=lowest&page=1&per_page=12"
+            "header": [],
+            "url": "{{baseUrl}}/products?page=1&per_page=12&sort=lowest",
+            "description": "Katalog dengan pagination. Mengisi {{productId}} otomatis dari produk pertama. Query lain: search/q, category, type, brand, min_price, max_price, socket, ramType, sort, include_drafts."
           }
         },
         {
-          "name": "Detail",
-          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productId}}" }
+          "name": "List filter GPU (search + harga)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?search=rtx&category=GPU&min_price=1000000&max_price=20000000&sort=lowest&page=1&per_page=12",
+            "description": "Contoh search + filter kategori + range harga + sorting."
+          }
+        },
+        {
+          "name": "List prebuilt PC",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?type=prebuilt_pc&per_page=100",
+            "description": "Daftar prebuilt PC RigCraft."
+          }
+        },
+        {
+          "name": "Detail (by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "description": "Detail produk by ID ({{productId}})."
+          }
+        },
+        {
+          "name": "Detail (prebuilt slug)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{prebuiltId}}",
+            "description": "Detail prebuilt pakai slug stabil (contoh: nova-office)."
+          }
         }
       ]
     },
@@ -73,18 +302,69 @@
           "name": "Validate (PRD shape)",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processor\": \"{{cpuId}}\",\n  \"motherboard\": \"{{moboId}}\",\n  \"ram\": \"{{ramId}}\",\n  \"gpu\": \"{{gpuId}}\",\n  \"psu\": \"{{psuId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/builder/validate",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"processor\": \"<CPU_ID>\",\n  \"motherboard\": \"<MOBO_ID>\",\n  \"ram\": \"<RAM_ID>\",\n  \"gpu\": \"<GPU_ID>\",\n  \"psu\": \"<PSU_ID>\"\n}" }
+            "description": "Validasi kompatibilitas socket, RAM, dan wattage. Variabel cpuId/moboId/ramId/gpuId/psuId sudah berisi contoh komponen."
           }
         },
         {
           "name": "Validate (legacy shape)",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"components\": {\n    \"cpu\": \"{{cpuId}}\",\n    \"motherboard\": \"{{moboId}}\",\n    \"ram\": \"{{ramId}}\",\n    \"gpu\": \"{{gpuId}}\",\n    \"psu\": \"{{psuId}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/builder/validate",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"components\": { \"cpu\": \"<CPU_ID>\", \"motherboard\": \"<MOBO_ID>\" }\n}" }
+            "description": "Bentuk legacy { components: {...} }."
+          }
+        },
+        {
+          "name": "Validate (ID tidak valid -> 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processor\": \"bukan-object-id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/builder/validate",
+            "description": "Contoh validasi error: ID harus 24 karakter hex."
           }
         }
       ]
@@ -96,60 +376,226 @@
           "name": "Validate voucher",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"RIGCRAFT2026\",\n  \"subtotal\": 15000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/vouchers/validate",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"code\": \"RIGCRAFT2026\",\n  \"subtotal\": 15000000\n}" }
+            "description": "Cek voucher. Butuh subtotal memenuhi minPurchase."
           }
         },
         {
           "name": "Get cart",
           "request": {
             "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": "{{baseUrl}}/cart",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "description": "Ambil keranjang user login."
           }
         },
         {
           "name": "Add to cart",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/cart",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 1\n}" }
+            "description": "Tambah produk ({{productId}}) ke keranjang."
           }
         },
         {
           "name": "Update cart item qty",
           "request": {
             "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/cart/{{productId}}",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2\n}" }
+            "description": "Ubah quantity item di keranjang (0 = hapus)."
+          }
+        },
+        {
+          "name": "Remove cart item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/cart/{{productId}}",
+            "description": "Hapus satu item dari keranjang."
+          }
+        },
+        {
+          "name": "Clear cart",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/cart",
+            "description": "Kosongkan keranjang."
           }
         },
         {
           "name": "Checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Checkout berhasil (201)', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data || {};",
+                  "const id = data.id || data._id || '';",
+                  "if (id) pm.collectionVariables.set('orderId', id);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"shippingDetails\": {\n    \"courier\": \"JNE Reguler (3–5 Hari Kerja)\",\n    \"address\": \"Jalan Tukad Badung No 135, Renon, Denpasar\",\n    \"city\": \"Kota Denpasar\",\n    \"province\": \"Bali\",\n    \"postal\": \"80226\",\n    \"shippingCost\": 0\n  },\n  \"paymentMethod\": \"QR Statis\",\n  \"assemblyService\": false,\n  \"customerName\": \"Adel Test\",\n  \"customerEmail\": \"adel@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/orders",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"items\": [{ \"productId\": \"{{productId}}\", \"quantity\": 1 }],\n  \"shippingDetails\": { \"courier\": \"JNE Regular\", \"address\": \"Jl. Mawar No 12, Jakarta\" },\n  \"paymentMethod\": \"Transfer Bank\",\n  \"voucherCode\": \"RIGCRAFT2026\"\n}" }
+            "description": "Buat pesanan. Harga, diskon, ongkir, dan biaya rakit dihitung ulang di server. Mengisi {{orderId}} otomatis. Untuk luar Denpasar isi shippingCost 25000/35000/50000."
           }
         },
         {
           "name": "My orders",
           "request": {
             "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": "{{baseUrl}}/orders",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "description": "Riwayat pesanan milik user login."
+          }
+        },
+        {
+          "name": "Upload payment proof",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Bukti terkirim (200)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proof\": \"{{proofDataUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/proof",
+            "description": "Upload bukti bayar QR statis (data-URL JPEG/PNG/WebP). Butuh {{orderId}} hasil Checkout."
           }
         },
         {
           "name": "Cancel my order",
           "request": {
             "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": "{{baseUrl}}/orders/{{orderId}}/cancel",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "description": "Batalkan order milik sendiri (status Diproses/Menunggu Pembayaran). Stok dikembalikan."
           }
         }
       ]
@@ -159,15 +605,52 @@
       "item": [
         {
           "name": "List (public, ?productId=)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/reviews?productId={{productId}}" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reviews?productId={{productId}}",
+            "description": "Daftar ulasan publik untuk produk tertentu."
+          }
         },
         {
           "name": "Submit (auth)",
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"rating\": 5,\n  \"comment\": \"Rakit PC rapi banget!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/reviews",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"rating\": 5,\n  \"comment\": \"Rakit PC rapi banget!\"\n}" }
+            "description": "Kirim ulasan. Hanya berhasil jika user sudah membeli produk ini di order Diproses/Dikirim/Selesai dan belum pernah mengulas produk yang sama."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get store settings (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/settings",
+            "description": "Profil toko publik: nama, tagline, alamat, jam buka, maps, QRIS, sosial media, metode bayar, kurir."
           }
         }
       ]
@@ -179,76 +662,298 @@
           "name": "Stats",
           "request": {
             "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/admin/stats",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "description": "Statistik dashboard admin. Butuh {{adminToken}} (jalankan Login Admin dulu)."
           }
         },
         {
           "name": "List products",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/products",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products"
           }
         },
         {
           "name": "Create product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Produk dibuat (201)', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data || {};",
+                  "const id = data._id || data.id || '';",
+                  "if (id) pm.collectionVariables.set('adminProductId', id);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Contoh Produk Postman\",\n  \"type\": \"sparepart\",\n  \"category\": \"CPU\",\n  \"brand\": \"AMD\",\n  \"price\": 6499000,\n  \"stock\": 20,\n  \"status\": \"Aktif\",\n  \"specs\": {\n    \"socket\": \"AM5\",\n    \"powerWattage\": 120\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/admin/products",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"AMD Ryzen 7 7800X3D\",\n  \"type\": \"sparepart\",\n  \"category\": \"CPU\",\n  \"brand\": \"AMD\",\n  \"price\": 6499000,\n  \"stock\": 20,\n  \"status\": \"Aktif\",\n  \"specs\": { \"socket\": \"AM5\", \"powerWattage\": 120 }\n}" }
+            "description": "Tambah produk. Mengisi {{adminProductId}} otomatis untuk Update/Delete."
           }
         },
         {
           "name": "Update product",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/admin/products/{{productId}}",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"price\": 6399000,\n  \"stock\": 25\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 6399000,\n  \"stock\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}",
+            "description": "Update produk hasil Create product ({{adminProductId}})."
+          }
+        },
+        {
+          "name": "Delete product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}",
+            "description": "Hapus produk hasil Create product ({{adminProductId}})."
           }
         },
         {
           "name": "List orders (?status=)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/orders?status=Diproses",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/orders?status=Diproses"
           }
         },
         {
           "name": "Update order status",
           "request": {
             "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Dikirim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/admin/orders/{{orderId}}",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Dikirim\"\n}" }
+            "description": "Ubah status order (Diproses/Dikirim/Selesai/Dibatalkan/Menunggu Pembayaran)."
           }
         },
         {
-          "name": "List vouchers",
+          "name": "List users",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/vouchers",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
-          }
-        },
-        {
-          "name": "Create voucher",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/admin/vouchers",
-            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
-            "body": { "mode": "raw", "raw": "{\n  \"code\": \"HEMAT20\",\n  \"discountPercentage\": 20,\n  \"minPurchase\": 5000000,\n  \"isActive\": true\n}" }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/users",
+            "description": "Daftar pelanggan + agregat jumlah order dan total belanja."
           }
         },
         {
           "name": "List reviews",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/reviews",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/reviews"
+          }
+        },
+        {
+          "name": "List vouchers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/vouchers"
+          }
+        },
+        {
+          "name": "Create voucher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Voucher dibuat (201)', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json().data || {};",
+                  "const id = data._id || data.id || '';",
+                  "if (id) pm.collectionVariables.set('voucherId', id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"HEMAT172\",\n  \"discountPercentage\": 20,\n  \"minPurchase\": 5000000,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/vouchers",
+            "description": "Buat voucher. Mengisi {{voucherId}} otomatis."
+          }
+        },
+        {
+          "name": "Update voucher",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discountPercentage\": 15,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/vouchers/{{voucherId}}",
+            "description": "Update voucher hasil Create voucher ({{voucherId}})."
+          }
+        },
+        {
+          "name": "Delete voucher",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/vouchers/{{voucherId}}",
+            "description": "Hapus voucher hasil Create voucher ({{voucherId}})."
+          }
+        },
+        {
+          "name": "Update settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"RigCraft\",\n  \"tagline\": \"Premium gaming rigs dan hardware komputer yang dirakit di Denpasar, Bali. Built by gamers for ultimate gamers.\",\n  \"email\": \"support@rigcraft.co.id\",\n  \"phone\": \"+62 812-3456-7890\",\n  \"timezone\": \"WITA\",\n  \"address\": \"Primakara University, Jl. Tukad Badung No. 135, Renon, Denpasar Selatan, Kota Denpasar, Bali 80226\",\n  \"hours\": \"Senin – Sabtu: 09:00 – 20:00 WITA\\nMinggu & tanggal merah: Libur\",\n  \"mapsUrl\": \"https://maps.google.com/?q=Primakara+University+Denpasar\",\n  \"qrisImageUrl\": \"\",\n  \"instagram\": \"https://instagram.com\",\n  \"youtube\": \"https://youtube.com\",\n  \"x\": \"https://x.com\",\n  \"paymentMethods\": [\n    \"BCA\",\n    \"Mandiri\",\n    \"QRIS\",\n    \"Kredivo\",\n    \"GoPay\",\n    \"ShopeePay\"\n  ],\n  \"shippingCouriers\": [\n    \"JNE\",\n    \"SiCepat\",\n    \"GoSend\",\n    \"J&T\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/settings",
+            "description": "Update profil toko (admin)."
           }
         }
       ]
