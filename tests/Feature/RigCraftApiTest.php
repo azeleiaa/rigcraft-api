@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use Tests\TestCase;
 
 class RigCraftApiTest extends TestCase
@@ -236,6 +237,84 @@ class RigCraftApiTest extends TestCase
         $response->assertJsonStructure(['success', 'data', 'meta' => ['total', 'page', 'per_page', 'total_pages']]);
 
         $this->getJson('/api/v1/products/000000000000000000000000')->assertStatus(404);
+    }
+
+    /**
+     * Test filter multi-kategori/brand, sorting, harga, pencarian & facets katalog.
+     */
+    public function test_products_filter_facets_and_multi_category(): void
+    {
+        $prefix = 'TESTFILTER_' . uniqid() . '_';
+        $created = [];
+        try {
+            $created[] = Product::create([
+                'name' => $prefix . 'AMD CPU A', 'type' => 'sparepart', 'category' => 'CPU', 'brand' => 'AMD',
+                'price' => 1000000, 'stock' => 5, 'status' => 'Aktif',
+            ]);
+            $created[] = Product::create([
+                'name' => $prefix . 'AMD GPU B', 'type' => 'sparepart', 'category' => 'GPU', 'brand' => 'AMD',
+                'price' => 3000000, 'stock' => 5, 'status' => 'Aktif',
+            ]);
+            $created[] = Product::create([
+                'name' => $prefix . 'NVIDIA GPU C', 'type' => 'sparepart', 'category' => 'GPU', 'brand' => 'NVIDIA',
+                'price' => 2000000, 'stock' => 5, 'status' => 'Aktif',
+            ]);
+            $created[] = Product::create([
+                'name' => $prefix . 'INTEL CPU D', 'type' => 'sparepart', 'category' => 'CPU', 'brand' => 'Intel',
+                'price' => 500000, 'stock' => 5, 'status' => 'Aktif',
+            ]);
+
+            $facets = $this->getJson('/api/v1/products/facets?type=sparepart');
+            $facets->assertStatus(200)->assertJsonStructure(['success', 'data' => ['brands', 'categories']]);
+            $this->assertContains('GPU', $facets->json('data.categories'));
+            $this->assertContains('AMD', $facets->json('data.brands'));
+
+            $response = $this->getJson('/api/v1/products?' . http_build_query([
+                'type' => 'sparepart',
+                'search' => $prefix,
+                'category' => 'CPU,GPU',
+                'brand' => 'AMD',
+                'min_price' => 0,
+                'max_price' => 50000000,
+                'sort' => 'lowest',
+                'page' => 1,
+                'per_page' => 12,
+            ]));
+            $response->assertStatus(200)
+                ->assertJsonPath('success', true)
+                ->assertJsonStructure(['data', 'meta' => ['total', 'page', 'per_page', 'total_pages']]);
+
+            $data = $response->json('data');
+            $this->assertNotEmpty($data);
+            $prices = [];
+            foreach ($data as $product) {
+                $this->assertContains($product['category'], ['CPU', 'GPU']);
+                $this->assertSame('AMD', $product['brand']);
+                $this->assertLessThanOrEqual(50000000, $product['price']);
+                $prices[] = $product['price'];
+            }
+            $sorted = $prices;
+            sort($sorted);
+            $this->assertSame($sorted, $prices);
+
+            $search = $this->getJson('/api/v1/products?' . http_build_query([
+                'type' => 'sparepart', 'search' => $prefix . 'Ryzen', 'per_page' => 12,
+            ]));
+            $search->assertStatus(200);
+
+            $multi = $this->getJson('/api/v1/products?' . http_build_query([
+                'type' => 'sparepart', 'search' => $prefix, 'brand' => 'AMD,Intel', 'sort' => 'highest', 'per_page' => 12,
+            ]));
+            $multi->assertStatus(200);
+            $multiPrices = array_column($multi->json('data'), 'price');
+            $sortedDesc = $multiPrices;
+            rsort($sortedDesc);
+            $this->assertSame($sortedDesc, $multiPrices);
+        } finally {
+            foreach ($created as $product) {
+                $product->delete();
+            }
+        }
     }
 
     /**

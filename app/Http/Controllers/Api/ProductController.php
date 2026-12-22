@@ -19,12 +19,21 @@ class ProductController extends Controller
         $keyword = $request->input('search', $request->input('q'));
         if (!empty($keyword)) {
             $escaped = preg_quote($keyword, '/');
-            $query->where('name', 'regex', "/{$escaped}/i");
+            $query->where(function ($sub) use ($escaped) {
+                $sub->where('name', 'regex', "/{$escaped}/i")
+                    ->orWhere('category', 'regex', "/{$escaped}/i")
+                    ->orWhere('brand', 'regex', "/{$escaped}/i");
+            });
         }
 
-        // Filter by category
+        // Filter by category (mendukung banyak kategori dipisah koma)
         if ($request->filled('category') && $request->category !== 'Semua') {
-            $query->where('category', $request->category);
+            $categories = array_values(array_filter(array_map('trim', explode(',', (string) $request->category))));
+            if (count($categories) > 1) {
+                $query->whereIn('category', $categories);
+            } elseif (count($categories) === 1) {
+                $query->where('category', $categories[0]);
+            }
         }
 
         // Filter by type (prebuilt_pc or sparepart)
@@ -32,9 +41,14 @@ class ProductController extends Controller
             $query->where('type', $request->type);
         }
 
-        // Filter by brand
+        // Filter by brand (mendukung banyak brand dipisah koma)
         if ($request->filled('brand')) {
-            $query->where('brand', $request->brand);
+            $brands = array_values(array_filter(array_map('trim', explode(',', (string) $request->brand))));
+            if (count($brands) > 1) {
+                $query->whereIn('brand', $brands);
+            } elseif (count($brands) === 1) {
+                $query->where('brand', $brands[0]);
+            }
         }
 
         // Filter by price range
@@ -71,7 +85,7 @@ class ProductController extends Controller
         }
 
         $perPage = (int) $request->get('per_page', $request->get('limit', 12));
-        $perPage = max(1, min($perPage, 100));
+        $perPage = max(1, min($perPage, 500));
         $page = max(1, (int) $request->get('page', 1));
 
         $total = (clone $query)->count();
@@ -86,6 +100,42 @@ class ProductController extends Controller
                 'page' => $page,
                 'per_page' => $perPage,
                 'total_pages' => (int) ceil($total / $perPage),
+            ],
+        ]);
+    }
+
+    /**
+     * Daftar brand (dan kategori) untuk filter katalog tanpa perlu mengambil semua produk.
+     */
+    public function facets(Request $request)
+    {
+        $type = $request->input('type', 'sparepart');
+        $query = Product::query()->where('status', '!=', 'Draft');
+        if ($type && $type !== 'Semua') {
+            $query->where('type', $type);
+        }
+
+        $rows = $query->get(['brand', 'category']);
+        $brands = $rows->pluck('brand')
+            ->map(fn ($brand) => trim((string) $brand))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+        $categories = $rows->pluck('category')
+            ->map(fn ($category) => trim((string) $category))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'brands' => $brands,
+                'categories' => $categories,
             ],
         ]);
     }

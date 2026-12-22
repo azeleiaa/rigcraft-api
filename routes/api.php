@@ -36,6 +36,7 @@ Route::prefix('v1')->group(function () {
 
     // Products
     Route::get('products', [ProductController::class, 'index']);
+    Route::get('products/facets', [ProductController::class, 'facets']);
     Route::get('products/{id}', [ProductController::class, 'show']);
 
     // PC Builder Rule-Based Compatibility Validation (FR-004)
