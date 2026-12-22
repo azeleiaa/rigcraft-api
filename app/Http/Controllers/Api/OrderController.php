@@ -239,7 +239,7 @@ class OrderController extends Controller
             'customerEmail' => $user ? $user->email : ($request->input('customerEmail', '')),
             'totalAmount' => $totalAmount,
             'shippingCost' => $shippingCost,
-            'status' => 'Diproses',
+            'status' => 'Menunggu Pembayaran',
             'shippingDetails' => $request->shippingDetails,
             'items' => $orderItems,
             'voucherId' => $voucherId,
@@ -305,7 +305,7 @@ class OrderController extends Controller
             ], 404);
         }
 
-        if (!in_array($order->status, ['Menunggu Pembayaran', 'Diproses'], true)) {
+        if (!in_array($order->status, ['Menunggu Pembayaran', 'Menunggu Verifikasi Pembayaran'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => "Pesanan berstatus {$order->status} tidak perlu bukti bayar.",
@@ -313,12 +313,14 @@ class OrderController extends Controller
         }
 
         $order->paymentProof = $proof;
+        // Bukti masuk -> status menunggu verifikasi admin, bukan langsung Diproses.
+        $order->status = 'Menunggu Verifikasi Pembayaran';
         $order->save();
 
         return response()->json([
             'success' => true,
             'message' => 'Bukti pembayaran terkirim. Admin akan memverifikasi.',
-            'data' => ['id' => (string) $order->_id],
+            'data' => ['id' => (string) $order->_id, 'status' => $order->status],
         ]);
     }
 
@@ -352,7 +354,7 @@ class OrderController extends Controller
             ], 404);
         }
 
-        if (!in_array($order->status, ['Diproses', 'Menunggu Pembayaran'])) {
+        if (!in_array($order->status, ['Diproses', 'Menunggu Pembayaran', 'Menunggu Verifikasi Pembayaran'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => "Pesanan dengan status {$order->status} tidak bisa dibatalkan.",

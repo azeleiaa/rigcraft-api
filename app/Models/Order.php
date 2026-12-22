@@ -16,7 +16,7 @@ class Order extends Model
         'customerEmail',
         'totalAmount',
         'shippingCost', // ongkir resmi yang ikut dibayar
-        'status', // 'Menunggu Pembayaran', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'
+        'status', // 'Menunggu Pembayaran', 'Menunggu Verifikasi Pembayaran', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'
         'shippingDetails', // { courier, address }
         'items', // [ { productId, name, priceAtPurchase, quantity, selectedSpecs } ]
         'voucherId',

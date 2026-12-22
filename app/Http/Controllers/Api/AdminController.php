@@ -35,6 +35,7 @@ class AdminController extends Controller
         $statusCounts = [
             'Semua' => $totalOrders,
             'Menunggu' => Order::where('status', 'Menunggu Pembayaran')->count(),
+            'Verifikasi' => Order::where('status', 'Menunggu Verifikasi Pembayaran')->count(),
             'Diproses' => Order::where('status', 'Diproses')->count(),
             'Dikirim' => Order::where('status', 'Dikirim')->count(),
             'Selesai' => Order::where('status', 'Selesai')->count(),
@@ -511,7 +512,7 @@ class AdminController extends Controller
     public function updateOrderStatus(Request $request, $id)
     {
         $validated = $request->validate([
-            'status' => 'required|string|in:Diproses,Dikirim,Selesai,Dibatalkan,Menunggu Pembayaran',
+            'status' => 'required|string|in:Menunggu Pembayaran,Menunggu Verifikasi Pembayaran,Diproses,Dikirim,Selesai,Dibatalkan',
         ]);
 
         $order = Order::find($id);
